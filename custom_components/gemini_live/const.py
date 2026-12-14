@@ -23,6 +23,8 @@ CONF_RESPONSE_TIMEOUT = "response_timeout"
 
 DEFAULT_MODEL = "gemini-3.1-flash-live-preview"
 DEFAULT_VOICE = "Puck"
+# Sentinel voice: send no voice, so Gemini uses its own for the locale.
+NO_VOICE = "none"
 DEFAULT_TRANSCRIBE_GEMINI = False
 DEFAULT_TRANSCRIBE_GPT = False
 DEFAULT_ENCOURAGE_WEB_SEARCH = False

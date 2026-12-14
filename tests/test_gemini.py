@@ -278,6 +278,18 @@ def test_gemini_4_live_uses_fast_mode_with_extended_voice_and_locale():
     assert config["tools"][0]["function_declarations"][0]["behavior"] == "BLOCKING"
 
 
+def test_gemini_no_voice_sends_only_the_locale():
+    config = _gemini_config(
+        LiveConfig(
+            model="gemini-4-live",
+            voice="none",
+            system_instruction="x",
+            speech_language="nl-BE",
+        )
+    )
+    assert config["speech_config"] == {"language_code": "nl-BE"}
+
+
 def test_gemini_speech_locale_is_optional_and_gated_by_model():
     for model, language, expected in (
         ("gemini-4-live", "", {}),

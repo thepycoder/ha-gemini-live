@@ -14,6 +14,7 @@ from .const import (
     DEFAULT_VOICE,
     EXTENDED_THINKING_MODEL,
     GEMINI_4_LIVE_MODEL,
+    NO_VOICE,
     SPEECH_LANGUAGE_MODELS,
     THINKING_LEVELS,
     supports_affective_dialog,
@@ -327,7 +328,11 @@ def _gemini_config(config: LiveConfig) -> dict[str, Any]:
         voice = DEFAULT_VOICE if config.use_extended_voices else config.voice
         voice_config = {"prebuilt_voice_config": {"voice_name": voice}}
 
-    speech_config: dict[str, Any] = {"voice_config": voice_config}
+    speech_config: dict[str, Any] = {}
+    # Every named voice pulls nl-BE towards a Netherlands accent. Leaving the
+    # voice out lets Gemini pick the native voice for the chosen language.
+    if config.voice != NO_VOICE:
+        speech_config["voice_config"] = voice_config
     if config.speech_language and config.model in SPEECH_LANGUAGE_MODELS:
         speech_config["language_code"] = config.speech_language
 

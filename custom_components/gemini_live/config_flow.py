@@ -58,6 +58,7 @@ from .const import (
     GEMINI_4_LIVE_MODEL,
     GEMINI_4_THINKING_LEVELS,
     NOVA_AVAILABLE_MODELS,
+    NO_VOICE,
     NOVA_AVAILABLE_VOICES,
     NOVA_DEFAULT_MODEL,
     NOVA_DEFAULT_VOICE,
@@ -107,6 +108,7 @@ _SPEECH_LANGUAGE_TAG = re.compile(r"[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*")
 _GEMINI_DEFAULT_LANGUAGE = "_default"
 _GEMINI_SPEECH_LOCALES = {
     *SUPPORTED_LANGUAGES,
+    "nl-BE",
     "pt-BR",
     "pt-PT",
     "zh-Hans",
@@ -197,10 +199,15 @@ GEMINI_VOICE_SELECTOR = selector.SelectSelector(
     selector.SelectSelectorConfig(
         options=[
             selector.SelectOptionDict(
-                value=name,
-                label=f"{name} - {gender}, {description}",
-            )
-            for name, gender, description in AVAILABLE_VOICES_INFO
+                value=NO_VOICE, label="No voice (Gemini's own for the language)"
+            ),
+            *(
+                selector.SelectOptionDict(
+                    value=name,
+                    label=f"{name} - {gender}, {description}",
+                )
+                for name, gender, description in AVAILABLE_VOICES_INFO
+            ),
         ],
         mode=selector.SelectSelectorMode.DROPDOWN,
     )
@@ -418,7 +425,7 @@ def _provider_schema(
             )
     elif not is_elevenlabs or voices is not None:
         selected_voice = current.get(CONF_VOICE, default_voice)
-        if is_gemini and selected_voice not in AVAILABLE_VOICES:
+        if is_gemini and selected_voice not in (NO_VOICE, *AVAILABLE_VOICES):
             selected_voice = default_voice
         fields[vol.Required(CONF_VOICE, default=selected_voice)] = voice_selector
     fields |= {
